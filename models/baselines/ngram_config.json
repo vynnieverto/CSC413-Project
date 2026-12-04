@@ -1,0 +1,12 @@
+{
+  "model_name": "Laplace",
+  "n": 5,
+  "vocab_size": 5,
+  "codes": [
+    "E",
+    "M",
+    "P",
+    "S",
+    "T"
+  ]
+}
