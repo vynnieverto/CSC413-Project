@@ -3,7 +3,19 @@ In this project, we develop a Long Short-Term Memory (LSTM) recurrent neural net
 # Model
 
 # Data
+## Source
+We use the [TTC Subway Delay Data](https://open.toronto.ca/dataset/ttc-subway-delay-data/), published by the TTC on the City of Toronto Data Portal. 
 
+
+## Summary Statistics
+After preprocessing, the current dataset contains 187250 incident records.
+
+## Preprocessing and features
+We standardized line names and station aliases, dropped incidents with no recognized station names/direction after standardization or incidents that fall outside of the five incident code categories. Incidents involving multiple lines were split into different incidents only involving one line, and applied a log scale transformation to the delay and gap durations. 
+
+For model input, we sorted incidents chronologically, and grouped them by date, line and direction. Within each group, we built sliding windows of five consecutive incidents, where the target is the next incident's' code category and the time between that incident and the final incident in the window. This elapsed time is distinct from the min gap field, and is computed using the incident timestamps.
+
+We do not use data augmentation.
 # Training
 
 # Results
@@ -31,3 +43,5 @@ Finally, privacy concerns are less relevant since this project will use publicly
 records.
 
 # Authors
+Dale and Vincent worked on the model
+Dale and Max worked on data processing
