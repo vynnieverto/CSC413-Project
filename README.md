@@ -1,7 +1,9 @@
 # Intro
 In this project, we develop a Long Short-Term Memory (LSTM) recurrent neural networt to predict when a the next subway incident will occur, and what the incident code will be, given a chronological sequence of previous incidents on the same subway line. The motivation behind using an LSTM is that previous incidents may contain temporal dependencies that provide useful information for predicting future incidents, such as when one incident results in cascading delays.
 # Model
+We used a two-layer LSTM to predict the next incident's' code category and the time until that incident. Each input contains five previous incidents from the same date, subway line, and direction. For each incident, the model maps the station and code to learned embeddings and concatonates them with the numeric features. The combined features pass through a linear projection, layer normalization, and ReLU before being passed to the LSTM. The model combines the final hidden state with the mean and maximum of the LSTM outputs. A classification head uses this representation to predict the incident category. The other head receives both the representation and the predict category probabilities and estimates the log transformed time until the next incident
 
+## FIGURE GOES HERE
 # Data
 ## Source
 We use the [TTC Subway Delay Data](https://open.toronto.ca/dataset/ttc-subway-delay-data/), published by the TTC on the City of Toronto Data Portal. 
@@ -17,8 +19,15 @@ For model input, we sorted incidents chronologically, and grouped them by date, 
 
 We do not use data augmentation.
 # Training
+We trained the LSTM using the Adam optimizer with a batch size of 64. The training objective is (idk)
 
+We tested hidden sizes of 32, 64, 128, and 256 and learning rates of 0.001, 0.0001, and 0.00001. Each configurationn was trained for at most 50 epochs, with early stopping after five consecutive epochs without an improvement in validation loss. We selected the checkpoint with the lowest combined validation loss across the configurations. 
+
+The selected configuration used a hidden size of 256 and a learningt rate of 0.0001. Its lowest validation loss was approximately 1.923 at epoch 14.
+
+## PLOT GOES HERE
 # Results
+
 
 # Ethical Considerations
 While predicting incidents on the TTC subway network may result in better operational planning and
@@ -43,5 +52,3 @@ Finally, privacy concerns are less relevant since this project will use publicly
 records.
 
 # Authors
-Dale and Vincent worked on the model
-Dale and Max worked on data processing
