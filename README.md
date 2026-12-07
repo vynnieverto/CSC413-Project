@@ -1,23 +1,62 @@
 # Intro
 In this project, we develop a Long Short-Term Memory (LSTM) recurrent neural networt to predict when a the next subway incident will occur, and what the incident code will be, given a chronological sequence of previous incidents on the same subway line. The motivation behind using an LSTM is that previous incidents may contain temporal dependencies that provide useful information for predicting future incidents, such as when one incident results in cascading delays.
-# Model
-We used a two-layer LSTM to predict the next incident's' code category and the time until that incident. Each input contains five previous incidents from the same date, subway line, and direction. For each incident, the model maps the station and code to learned embeddings and concatonates them with the numeric features. The combined features pass through a linear projection, layer normalization, and ReLU before being passed to the LSTM. The model combines the final hidden state with the mean and maximum of the LSTM outputs. A classification head uses this representation to predict the incident category. The other head receives both the representation and the predict category probabilities and estimates the log transformed time until the next incident
 
-## FIGURE GOES HERE
+# Model
+![Model Architecture](model_architecture.png)
+
+For the LSTM layer of this architecture, given our final model hidden size of 64, we have a total parameter count of 4x64x(46 + 64) + 4x64
+- 4 representing the four gates of our LSTM: the forget, input, candidate, and output gates.
+- 64 representing hidden state size. Each gate has one weight for each hidden unit.
+- (46 + 64) represents our input size (46) and the size of the previous hidden state size (64).
+- 4x64 representing the bias for each weight parameter.
+
+Note that the weights and biases are shared across timesteps within the LSTM.
+
+## "Successful" Example
+|   |  Time |               Station | Code | Min Delay | Gap since prev (min) |
+|--:|------:|----------------------:|-----:|----------:|---------------------:|
+| 0 | 09:46 | VICTORIA PARK STATION |    M |      11.0 |                 26.0 |
+| 1 | 12:35 |    SPADINA BD STATION |    M |       9.0 |                169.0 |
+| 2 | 13:22 |       COXWELL STATION |    E |       0.0 |                 47.0 |
+| 3 | 16:07 |       KIPLING STATION |    T |       3.0 |                165.0 |
+| 4 | 16:23 |      DONLANDS STATION |    M |       3.0 |                 16.0 |
+
+Predicted Code: `M`, Expected Code: `M`
+Predicted Gap: `52.2`, Expected Gap: `25.0`
+
+## Unsuccessful Example
+|   |  Time |          Station | Code | Min Delay | Gap since prev (min) |
+|--:|------:|-----------------:|-----:|----------:|---------------------:|
+| 0 | 10:03 | SHEPPARD STATION |    M |       3.0 |                 97.0 |
+| 1 | 10:07 |   WILSON STATION |    E |       4.0 |                  4.0 |
+| 2 | 12:18 |    BLOOR STATION |    S |       0.0 |                131.0 |
+| 3 | 13:02 |    BLOOR STATION |    E |       5.0 |                 44.0 |
+| 4 | 13:31 |    FINCH STATION |    S |       0.0 |                 29.0 |
+
+Predicted Code: `M`, Expected Code: `P`
+Predicted Gap: `75.0`, Expected Gap: `160.0`
+
 # Data
-## Source
-We use the [TTC Subway Delay Data](https://open.toronto.ca/dataset/ttc-subway-delay-data/), published by the TTC on the City of Toronto Data Portal. 
+
+Data for this project was sourced from the [Toronto Transit Commission's published dataset on subway delays from 2014 to 2026](https://open.toronto.ca/dataset/ttc-subway-delay-data/) on the City of Toronto Data Portal.
 
 
 ## Summary Statistics
+Incidents appear to correlate with time of day, peaking during weekday rush hours (b), so time of day will be a useful baseline. Time between incidents is skewed, with a median of 14 minutes and a long tail. There is a wide split between incident categories, with almost half of all incidents falling outside of security, plant and equipment causes. Several values for direction of travel, line, and vehicle are missing and will be treated as unknown.
+
+![EDA Visualization](eda.png)
+
 After preprocessing, the current dataset contains 187250 incident records.
 
-## Preprocessing and features
+
+## Preprocessing
 We standardized line names and station aliases, dropped incidents with no recognized station names/direction after standardization or incidents that fall outside of the five incident code categories. Incidents involving multiple lines were split into different incidents only involving one line, and applied a log scale transformation to the delay and gap durations. 
 
-For model input, we sorted incidents chronologically, and grouped them by date, line and direction. Within each group, we built sliding windows of five consecutive incidents, where the target is the next incident's' code category and the time between that incident and the final incident in the window. This elapsed time is distinct from the min gap field, and is computed using the incident timestamps.
+For model input, we sorted incidents chronologically, and grouped them by date, line and direction. Within each group, we built sliding windows of five consecutive incidents, where the target is the next incident's' code category and the time between that incident and the final incident in the window. This elapsed time is distinct from the min gap field, and is computed using the incident timestamps. Data augmentation was not used.
 
-We do not use data augmentation.
+Datasets for training, validation, and testing were split based on year: incidents leading up to 2023 will be used in the training set; incidents in 2024 will be used for validation; and incidents from 2025 onwards will be used for testing.
+
+
 # Training
 We trained the LSTM using the Adam optimizer with a batch size of 64. The training objective is (idk)
 
