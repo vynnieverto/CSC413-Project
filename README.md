@@ -58,14 +58,19 @@ Datasets for training, validation, and testing were split based on year: inciden
 
 
 # Training
-We trained the LSTM using the Adam optimizer with a batch size of 64. The training objective is (idk)
+We trained the LSTM using the Adam optimizer with a batch size of 64. The training objective is the sum of cross-entropy and L1 loss.
 
-We tested hidden sizes of 32, 64, 128, and 256 and learning rates of 0.001, 0.0001, and 0.00001. Each configurationn was trained for at most 50 epochs, with early stopping after five consecutive epochs without an improvement in validation loss. We selected the checkpoint with the lowest combined validation loss across the configurations. 
+We tested hidden sizes of 32, 64, 128, and 256 and learning rates of 0.001, 0.0001, and 0.00001. Each configuration was trained for at most 50 epochs, with early stopping in place after five consecutive epochs without an improvement in validation loss. We selected the checkpoint with the lowest combined validation loss across the configurations. 
 
 The selected configuration used a hidden size of 256 and a learningt rate of 0.0001. Its lowest validation loss was approximately 1.923 at epoch 14.
 
-## PLOT GOES HERE
+![training curves](training_curves.png)
+
 # Results
+
+For delay code prediction, perplexity was used as the comparative metric. The lower the perplexity, the better the model.
+
+For gap prediction, mean absolute error was used as the comparative metric. The lower the MAE, the better the model.
 
 
 # Ethical Considerations
