@@ -62,7 +62,7 @@ We trained the LSTM using the Adam optimizer with a batch size of 64. The traini
 
 We tested hidden sizes of 32, 64, 128, and 256 and learning rates of 0.001, 0.0001, and 0.00001. Each configuration was trained for at most 50 epochs, with early stopping in place after five consecutive epochs without an improvement in validation loss. We selected the checkpoint with the lowest combined validation loss across the configurations. 
 
-The selected configuration used a hidden size of 256 and a learningt rate of 0.0001. Its lowest validation loss was approximately 1.923 at epoch 14.
+The selected configuration used a hidden size of 256 and a learning rate of 0.0001. Its lowest validation loss was approximately 1.923 at epoch 14.
 
 ![training curves](training_curves.png)
 
