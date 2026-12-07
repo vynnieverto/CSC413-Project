@@ -68,9 +68,28 @@ The selected configuration used a hidden size of 256 and a learningt rate of 0.0
 
 # Results
 
-For delay code prediction, perplexity was used as the comparative metric. The lower the perplexity, the better the model.
+For delay code prediction, perplexity was used as the comparative metric. The lower, the better. Compared to our baselines, the LSTM performed best with a ppl=4.086.
 
-For gap prediction, mean absolute error was used as the comparative metric. The lower the MAE, the better the model.
+|         Model |   PPL |
+|--------------:|------:|
+| Uniform guess | 5.000 |
+|       Unigram | 4.530 |
+| N-gram w/ n=5 | 4.209 |
+|          LSTM | 4.086 |
+
+For gap prediction, mean absolute error was used as the comparative metric. The lower the MAE, the better the model. LSTM performed on-par, if not slightly worse, than gradient boosting.
+
+|                Model |   MAE | Median AE |
+|---------------------:|------:|----------:|
+| Constant median (57) | 60.57 |     42.00 |
+|    Gradient boosting | 58.92 |     39.60 |
+|                 LSTM | 59.71 |     39.39 |
+
+All in all, predicting the next delay incident proved to be a difficult task, with our LSTM improvements ranging from modest to minimal over baselines. For delay codes, a unigram model reduces perplexity from uniform guessing (5.00) down to 4.53. The 5-gram model reaches 4.21 while LSTM reaches 4.09, suggesting that sequence history helps but only by a small margin. For the gap, a constant median predictor achieves a MAE of 60.57. Gradient boosting reduces this to 58.92, while our LSTM reduces this to 59.71.
+
+Our hypothesis is that the features of previous incidents only provide a small signal about the next one. Furthermore, we hypothesize that delays are driven more or less by external factors such as emergencies and mechanical failures, whose rate appears to vary with time of day rather than earlier incidents. This seems to lines up with the gradient boosting improvement.
+
+Do note that these feature importance are suggestive rather than conclusive. More insight is needed to analyze the impact of these features.
 
 
 # Ethical Considerations
