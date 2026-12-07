@@ -115,3 +115,5 @@ Finally, privacy concerns are less relevant since this project will use publicly
 records.
 
 # Authors
+
+- Dale Mejia: helped out with model architecture design and facilitated training of LSTM and baseline models.
