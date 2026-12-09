@@ -117,3 +117,4 @@ records.
 # Authors
 
 - Dale Mejia: helped out with model architecture design and facilitated training of LSTM and baseline models.
+- Karanveer Cheema: helped with preprocessing and writing report.
